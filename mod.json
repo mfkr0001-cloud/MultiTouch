@@ -6,10 +6,10 @@
     "mac": "2.2091",
     "ios": "2.2091"
   },
-  "id": "mfkr0001-cloud.touch-gestures",
-  "name": "Touch Gestures",
-  "version": "1.1.0",
-  "developer": "mfkr0001-cloud",
+  "id": "Phoenix.MultiTouch",
+  "name": "MultiTouch",
+  "version": "1.0.0",
+  "developer": "Phoenix",
   "description": "Configure touch swipes, taps and zones to run multiple Geometry Dash actions from a single gesture.",
   "settings": {
     "gestures-enabled": {
