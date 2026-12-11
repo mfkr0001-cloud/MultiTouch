@@ -1,0 +1,41 @@
+{
+	"geode": "6.1.0",
+	"gd": {
+		"android": "2.2091"
+	},
+	"id": "mfkr0001-cloud.touch-gestures",
+	"name": "Touch Gestures",
+	"version": "v1.0.0",
+	"developer": "mfkr0001-cloud",
+	"description": "Custom touch gestures for levels: swipes, taps and touch zones that pause, restart or exit with a configurable editor.",
+	"settings": {
+		"gestures-enabled": {
+			"type": "bool",
+			"name": "Enable gestures",
+			"description": "Turns all gestures on or off.",
+			"default": true
+		},
+		"edit-gestures": {
+			"type": "button",
+			"name": "Edit gestures",
+			"description": "Open the gesture editor: add swipes, taps and zones and tune their settings.",
+			"buttons": {
+				"open-editor": "Edit gestures"
+			}
+		},
+		"show-zones": {
+			"type": "bool",
+			"name": "Show zones in level",
+			"description": "Draws a translucent overlay over every enabled gesture zone while you play (useful for setup). Applies on the next level start.",
+			"default": false
+		},
+		"cooldown": {
+			"type": "float",
+			"name": "Cooldown (seconds)",
+			"description": "Minimum time between two gesture activations.",
+			"default": 0.35,
+			"min": 0.0,
+			"max": 2.0
+		}
+	}
+}
