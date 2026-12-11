@@ -7,9 +7,9 @@
 		"ios": "2.2091"
 	},
 	"id": "mfkr0001-cloud.touch-gestures",
-	"name": "Touch Gestures",
+	"name": "MultiTouch",
 	"version": "v1.0.0",
-	"developer": "mfkr0001-cloud",
+	"developer": "Phoenix",
 	"description": "Custom touch gestures for levels: swipes, taps and touch zones that pause, restart or exit with a configurable editor.",
 	"settings": {
 		"gestures-enabled": {
