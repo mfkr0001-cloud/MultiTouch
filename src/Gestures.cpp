@@ -34,8 +34,17 @@ namespace tg {
                 out += fmt::format(
                     "{},{},{},{},{},{},{},{},{},{},{},{};",
                     g.enabled ? 1 : 0, static_cast<int>(g.type), static_cast<int>(g.dir),
-                    static_cast<int>(g.action), g.blockJump ? 1 : 0,
-                    g.x, g.y, g.w, g.h, g.minDist, g.maxTimeMs, 0
+                    static_cast<int>(g.actions.empty() ? g.action : g.actions.front()), g.blockJump ? 1 : 0,
+                    g.x, g.y, g.w, g.h, g.minDist, g.maxTimeMs,
+                    [&]() {
+                        std::string encoded;
+                        auto const& actions = g.actions.empty() ? std::vector<Action>{g.action} : g.actions;
+                        for (size_t i = 0; i < actions.size(); ++i) {
+                            if (i) encoded += ".";
+                            encoded += fmt::format("{}", static_cast<int>(actions[i]));
+                        }
+                        return encoded;
+                    }()
                 );
             }
             return out;
@@ -53,6 +62,18 @@ namespace tg {
                     g.type = static_cast<Type>(std::clamp(std::stoi(f[1]), 0, 2));
                     g.dir = static_cast<Dir>(std::clamp(std::stoi(f[2]), 0, 3));
                     g.action = static_cast<Action>(std::clamp(std::stoi(f[3]), 0, kActionCount - 1));
+                    g.actions.clear();
+                    // Field 11 stores an optional dot-separated action list. Older saves
+                    // used "0" here, so they transparently fall back to the legacy action.
+                    if (f.size() >= 12 && !f[11].empty() && f[11] != "0") {
+                        for (auto const& item : split(f[11], '.')) {
+                            if (item.empty()) continue;
+                            int value = std::clamp(std::stoi(item), 0, kActionCount - 1);
+                            g.actions.push_back(static_cast<Action>(value));
+                        }
+                    }
+                    if (g.actions.empty()) g.actions.push_back(g.action);
+                    g.action = g.actions.front();
                     g.blockJump = std::stoi(f[4]) != 0;
                     g.x = std::clamp(std::stoi(f[5]), 0, 95);
                     g.y = std::clamp(std::stoi(f[6]), 0, 95);
@@ -80,6 +101,7 @@ namespace tg {
             Gesture down = makeDefault(Type::Swipe);
             down.dir = Dir::Down;
             down.action = Action::Restart;
+            down.actions = { Action::Restart };
             defaults.push_back(down);
 
             return encode(defaults);

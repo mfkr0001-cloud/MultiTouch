@@ -89,6 +89,20 @@ bool GestureEditor::init() {
     delBtn->setPosition({400.f, 250.f});
     m_menu->addChild(delBtn);
 
+    auto addActionBtn = CCMenuItemSpriteExtra::create(
+        ButtonSprite::create("+ Action", 100, true, "goldFont.fnt", "GJ_button_02.png", 28.f, .65f),
+        this, menu_selector(GestureEditor::onAddAction)
+    );
+    addActionBtn->setPosition({365.f, 210.f});
+    m_menu->addChild(addActionBtn);
+
+    auto removeActionBtn = CCMenuItemSpriteExtra::create(
+        ButtonSprite::create("- Action", 100, true, "goldFont.fnt", "GJ_button_06.png", 28.f, .65f),
+        this, menu_selector(GestureEditor::onRemoveAction)
+    );
+    removeActionBtn->setPosition({465.f, 210.f});
+    m_menu->addChild(removeActionBtn);
+
     // ---- Rows: label, [-] value [+]
     auto addRow = [&](Row row, char const* name, float labelX, float minusX, float valueX, float plusX, float y) {
         auto label = CCLabelBMFont::create(name, "bigFont.fnt");
@@ -240,12 +254,19 @@ void GestureEditor::refresh() {
     }
 
     auto const& g = list[m_index];
+    if (g.actions.empty()) m_actionIndex = 0;
+    else m_actionIndex = std::clamp(m_actionIndex, 0, static_cast<int>(g.actions.size()) - 1);
     bool swipe = g.type == tg::Type::Swipe;
     bool timed = g.type != tg::Type::Zone;
 
     setText(m_values[RType], tg::typeName(g.type), 100.f, false);
     setText(m_values[RDir], swipe ? tg::dirName(g.dir) : "-", 100.f, !swipe);
-    setText(m_values[RAction], tg::actionName(g.action), 100.f, false);
+    auto const& actions = g.actions;
+    auto selectedAction = actions.empty() ? g.action : actions[m_actionIndex];
+    setText(m_values[RAction],
+        fmt::format("{} ({}/{})", tg::actionName(selectedAction),
+            actions.empty() ? 1 : m_actionIndex + 1, std::max(1, static_cast<int>(actions.size()))),
+        100.f, false);
     setText(m_values[REnabled], g.enabled ? "ON" : "OFF", 100.f, false);
     setText(m_values[RBlock], g.blockJump ? "ON" : "OFF", 100.f, false);
     setText(m_values[RDist], swipe ? fmt::format("{}", g.minDist) : "-", 100.f, !swipe);
@@ -291,11 +312,16 @@ void GestureEditor::step(int row, int d) {
             if (g.type != tg::Type::Swipe) return;
             g.dir = static_cast<tg::Dir>((static_cast<int>(g.dir) + d + 4) % 4);
             break;
-        case RAction:
-            g.action = static_cast<tg::Action>(
-                (static_cast<int>(g.action) + d + tg::kActionCount) % tg::kActionCount
+        case RAction: {
+            if (g.actions.empty()) g.actions.push_back(g.action);
+            m_actionIndex = std::clamp(m_actionIndex, 0, static_cast<int>(g.actions.size()) - 1);
+            auto& action = g.actions[m_actionIndex];
+            action = static_cast<tg::Action>(
+                (static_cast<int>(action) + d + tg::kActionCount) % tg::kActionCount
             );
+            g.action = g.actions.front();
             break;
+        }
         case REnabled:
             g.enabled = !g.enabled;
             break;
@@ -341,6 +367,7 @@ void GestureEditor::onPrev(CCObject*) {
     auto& list = tg::gestures();
     if (list.empty()) return;
     m_index = (m_index - 1 + static_cast<int>(list.size())) % static_cast<int>(list.size());
+    m_actionIndex = 0;
     this->refresh();
 }
 
@@ -348,6 +375,7 @@ void GestureEditor::onNext(CCObject*) {
     auto& list = tg::gestures();
     if (list.empty()) return;
     m_index = (m_index + 1) % static_cast<int>(list.size());
+    m_actionIndex = 0;
     this->refresh();
 }
 
@@ -363,6 +391,7 @@ void GestureEditor::onChoose(CCObject* sender) {
     auto& list = tg::gestures();
     list.push_back(tg::makeDefault(static_cast<tg::Type>(tag)));
     m_index = static_cast<int>(list.size()) - 1;
+    m_actionIndex = 0;
     tg::saveGestures();
     this->refresh();
 }
@@ -371,6 +400,37 @@ void GestureEditor::onDelete(CCObject*) {
     auto& list = tg::gestures();
     if (list.empty()) return;
     list.erase(list.begin() + m_index);
+    m_actionIndex = 0;
+    tg::saveGestures();
+    this->refresh();
+}
+
+void GestureEditor::onAddAction(CCObject*) {
+    auto& list = tg::gestures();
+    if (list.empty()) return;
+    auto& g = list[m_index];
+    if (g.actions.empty()) g.actions.push_back(g.action);
+    // Keep a sensible upper bound so one gesture cannot trigger an unbounded action chain.
+    if (g.actions.size() >= 7) return;
+    auto next = static_cast<tg::Action>(
+        (static_cast<int>(g.actions.back()) + 1) % tg::kActionCount
+    );
+    g.actions.push_back(next);
+    m_actionIndex = static_cast<int>(g.actions.size()) - 1;
+    g.action = g.actions.front();
+    tg::saveGestures();
+    this->refresh();
+}
+
+void GestureEditor::onRemoveAction(CCObject*) {
+    auto& list = tg::gestures();
+    if (list.empty()) return;
+    auto& g = list[m_index];
+    if (g.actions.size() <= 1) return;
+    m_actionIndex = std::clamp(m_actionIndex, 0, static_cast<int>(g.actions.size()) - 1);
+    g.actions.erase(g.actions.begin() + m_actionIndex);
+    m_actionIndex = std::min(m_actionIndex, static_cast<int>(g.actions.size()) - 1);
+    g.action = g.actions.front();
     tg::saveGestures();
     this->refresh();
 }

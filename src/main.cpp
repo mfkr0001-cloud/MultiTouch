@@ -105,12 +105,27 @@ class $modify(TGUILayer, UILayer) {
     }
 
     // Respects the cooldown, then runs the action
-    void fire(tg::Action action) {
+    void fireActions(std::vector<tg::Action> const& actions) {
+        if (actions.empty()) return;
         double now = nowSec();
         double cooldown = Mod::get()->getSettingValue<double>("cooldown");
         if (now - m_fields->lastFire < cooldown) return;
         m_fields->lastFire = now;
-        this->doAction(action);
+        // Run the configured sequence as one activation; cooldown applies to the
+        // whole gesture, not to each individual action in that sequence.
+        for (auto action : actions) {
+            if (!PlayLayer::get()) break;
+            this->doAction(action);
+        }
+    }
+
+    void fireGesture(tg::Gesture const& gesture) {
+        if (!gesture.actions.empty()) {
+            this->fireActions(gesture.actions);
+        }
+        else {
+            this->fireActions({gesture.action});
+        }
     }
 
     bool ccTouchBegan(CCTouch* touch, CCEvent* event) {
@@ -128,7 +143,14 @@ class $modify(TGUILayer, UILayer) {
             if (!g.enabled || !inZone(g, pos)) continue;
             matched = true;
             if (g.blockJump) swallow = true;
-            if (g.type == tg::Type::Zone) instant.push_back(g.action);
+            if (g.type == tg::Type::Zone) {
+                if (!g.actions.empty()) {
+                    instant.insert(instant.end(), g.actions.begin(), g.actions.end());
+                }
+                else {
+                    instant.push_back(g.action);
+                }
+            }
         }
 
         if (!matched) {
@@ -150,9 +172,7 @@ class $modify(TGUILayer, UILayer) {
 
         // Zones activate as soon as they are touched
         if (claimed) {
-            for (auto action : instant) {
-                this->fire(action);
-            }
+            this->fireActions(instant);
         }
         return claimed;
     }
@@ -210,17 +230,17 @@ class $modify(TGUILayer, UILayer) {
             if (!g.enabled || !inZone(g, track.start)) continue;
             if (elapsedMs > g.maxTimeMs) continue;
 
+            bool matchedGesture = false;
             if (g.type == tg::Type::Swipe) {
-                if (dist >= g.minDist && dir == g.dir) {
-                    this->fire(g.action);
-                    return;
-                }
+                matchedGesture = dist >= g.minDist && dir == g.dir;
             }
             else if (g.type == tg::Type::Tap) {
-                if (dist < 20.f) {
-                    this->fire(g.action);
-                    return;
-                }
+                matchedGesture = dist < 20.f;
+            }
+
+            if (matchedGesture) {
+                this->fireGesture(g);
+                return;
             }
         }
     }

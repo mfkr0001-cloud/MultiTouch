@@ -15,6 +15,7 @@ protected:
     };
 
     int m_index = 0;
+    int m_actionIndex = 0;
 
     cocos2d::CCMenu* m_menu = nullptr;
     cocos2d::CCLabelBMFont* m_indexLabel = nullptr;
@@ -42,4 +43,6 @@ public:
     void onAdd(cocos2d::CCObject* sender);
     void onDelete(cocos2d::CCObject* sender);
     void onChoose(cocos2d::CCObject* sender);
+    void onAddAction(cocos2d::CCObject* sender);
+    void onRemoveAction(cocos2d::CCObject* sender);
 };

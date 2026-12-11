@@ -23,7 +23,8 @@ namespace tg {
         bool enabled = true;
         Type type = Type::Swipe;
         Dir dir = Dir::Up;               // swipes only
-        Action action = Action::Pause;
+        Action action = Action::Pause; // first action; retained for legacy settings compatibility
+        std::vector<Action> actions = { Action::Pause };
         bool blockJump = true;           // swallow touches that start in the zone
         // Zone in percent of the screen, origin = bottom-left corner
         int x = 0;
