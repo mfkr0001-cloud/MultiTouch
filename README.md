@@ -1,25 +1,35 @@
-# Touch Gestures (Geode, Android arm64)
+# Touch Gestures
 
-Мод для Geometry Dash: жесты в уровне (свайп, клик, зона касания) с редактором в настройках мода.
+A Geometry Dash / Geode mod for configuring touch gestures in levels.
 
-## Настройки мода
-1. **Enable gestures** — включить / выключить все жесты.
-2. **Edit gestures** — кнопка, открывает редактор.
-3. **Show zones in level** — рисует полупрозрачные зоны жестов в уровне (для настройки).
-4. **Cooldown** — пауза между срабатываниями.
+## Features
 
-## Редактор жестов
-- `<` `>` — переключение между жестами, `+ Add` — добавить (Swipe / Tap / Zone), `Delete` — удалить.
-- **Type**: Swipe (свайп в заданном направлении), Tap (быстрый клик в зоне), Zone (срабатывает сразу при касании зоны).
-- **Direction** (только свайп), **Min swipe** (минимальная длина), **Max time** (макс. длительность свайпа / клика).
-- **Action**: Pause, Restart, Restart (full), Practice mode, + Checkpoint, - Checkpoint, Exit level.
-- **Enabled**, **Block jump** (касания, начатые в зоне, не заставляют игрока прыгать).
-- **Left / Bottom / Width / Height** — положение и размер зоны в % экрана (отсчёт от левого нижнего угла), справа живой предпросмотр.
+- **Swipe, Tap and Zone** triggers.
+- Configure multiple actions for one gesture. Actions run in the order shown in the editor.
+- Add up to 7 actions to a gesture, select each action with the Action row, and use **+ Action** / **- Action** to manage the sequence.
+- Configure each gesture's screen area, swipe direction, minimum swipe distance, trigger time and jump blocking.
+- Optional translucent zone overlay for setup.
+- Existing saved single-action gestures are migrated automatically.
 
-По умолчанию: свайп вверх в левой трети экрана — пауза, свайп вниз — рестарт.
+## Settings
 
-## Сборка
-Запушить в репозиторий, GitHub Actions (`.github/workflows/build.yml`) соберёт `.geode` под Android64.
-Файл будет в артефакте `touch-gestures-android64`.
+- **Enable gestures** — master switch.
+- **Edit gestures** — opens the gesture editor.
+- **Show zones in level** — displays enabled gesture zones when a level starts.
+- **Cooldown** — minimum delay between separate gesture activations. A multi-action sequence is treated as one activation.
 
-Сборка в этой версии не проверена: код написан по заголовкам Geode SDK 6.1.0 и биндингам GD 2.2091, но ни разу не компилировался.
+## Editor
+
+Use the arrow buttons to select a gesture. **+ Add** creates a Swipe, Tap or Zone. **Delete** removes the selected gesture.
+
+The **Action** row selects and edits the currently selected action. Use **+ Action** to append another action and **- Action** to remove the selected action (at least one action is always kept). Use the row's +/- buttons to change the selected action type.
+
+Zone coordinates are percentages of the screen, measured from the bottom-left corner.
+
+## Compatibility
+
+- Geometry Dash 2.2091
+- Geode SDK 6.1.0
+- C++23
+
+Builds are provided by the GitHub Actions multi-platform workflow. Test the resulting package on each target platform before publishing.
